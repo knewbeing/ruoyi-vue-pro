@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS `iot_alert_record` (
   `config_level` int DEFAULT NULL,
   `scene_rule_id` bigint DEFAULT NULL,
   `device_message` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `process_status` bit(1) DEFAULT NULL,
+  `process_status` bit(1) DEFAULT b'0',
   `process_remark` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='IoT 告警记录表';
@@ -374,7 +374,7 @@ CREATE TABLE IF NOT EXISTS `iot_product` (
   `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
   `product_key` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
   `product_secret` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `register_enabled` bit(1) DEFAULT NULL,
+  `register_enabled` bit(1) DEFAULT b'0',
   `icon` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `pic_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `protocol_type` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
