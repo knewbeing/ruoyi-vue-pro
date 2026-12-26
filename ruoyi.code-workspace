@@ -22,5 +22,34 @@
 	"settings": {
 		"java.compile.nullAnalysis.mode": "disabled",
 		"java.configuration.updateBuildConfiguration": "automatic"
+	},
+	"tasks": {
+		"version": "2.0.0",
+		"tasks": [
+			{
+				"label": "maven: package (跳过测试)",
+				"type": "shell",
+				"command": "mvn -T 1C clean package -DskipTests",
+				"options": { "cwd": "${workspaceFolder:ruoyi-vue-pro}" },
+				"group": { "kind": "build", "isDefault": true },
+				"problemMatcher": []
+			},
+			{
+				"label": "maven: install (跳过测试)",
+				"type": "shell",
+				"command": "mvn -T 1C clean install -DskipTests",
+				"options": { "cwd": "${workspaceFolder:ruoyi-vue-pro}" },
+				"group": "build",
+				"problemMatcher": []
+			},
+			{
+				"label": "maven: test",
+				"type": "shell",
+				"command": "mvn test",
+				"options": { "cwd": "${workspaceFolder:ruoyi-vue-pro}" },
+				"group": "test",
+				"problemMatcher": []
+			}
+		]
 	}
 }
