@@ -51,5 +51,30 @@
 				"problemMatcher": []
 			}
 		]
+	},
+	"launch": {
+		"version": "0.2.0",
+		"configurations": [
+			{
+				"name": "后端：YudaoServerApplication (local)",
+				"type": "java",
+				"request": "launch",
+				"mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
+				"projectName": "yudao-server",
+				"cwd": "${workspaceFolder:ruoyi-vue-pro}",
+				"args": "--spring.profiles.active=local",
+				"console": "integratedTerminal"
+			},
+			{
+				"name": "后端：YudaoServerApplication (dev)",
+				"type": "java",
+				"request": "launch",
+				"mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
+				"projectName": "yudao-server",
+				"cwd": "${workspaceFolder:ruoyi-vue-pro}",
+				"args": "--spring.profiles.active=dev",
+				"console": "integratedTerminal"
+			}
+		]
 	}
 }
