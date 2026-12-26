@@ -4,6 +4,25 @@
 
 注意！所有的操作，必须在 `sql/tools` 目录下执行。
 
+### 已部署 MySQL：迁移 2038 年日期限制
+
+新装库使用 `../mysql` 中更新后的表定义。已有库不能靠重跑 `CREATE TABLE IF NOT EXISTS` 升级：
+
+1. 确认应用所用数据库和 MySQL 会话时区，停写并备份（包括表结构和数据）。先在备份副本上演练。`DATETIME` 不再随会话时区转换；迁移使用选定时区冻结原来的日期时间显示值。多个客户端使用不同时区时，先统一约定，不能直接套用示例中的 `+00:00`。
+2. 导出单库表结构，生成迁移 SQL 并检查列数及语句。生成器保留小数秒精度、默认值、`ON UPDATE`、可空性及注释；不会连接数据库或执行 DDL。
+
+   ```bash
+   mysqldump --no-data --no-tablespaces --skip-triggers -u USER -p DATABASE > schema-before.sql
+   python3 mysql_timestamp_migration.py --time-zone +00:00 < schema-before.sql > migrate-2038.sql
+   mysql -u USER -p DATABASE < migrate-2038.sql
+   ```
+
+3. 对照备份验证已有日期，并验证应用能保存、读取 2038 年之后的日期。`ALTER TABLE` 可能重建表、阻塞写入，且不能用事务整体回滚。失败后停止并检查，勿使用 `mysql --force`；如需续跑，重新导出当前表结构再生成脚本。
+
+### 已部署 MySQL：补齐 FMS 默认报表
+
+仅导入 `../mysql/yudao-module-fms.sql` 中 `FMS report seed (begin)` 与 `FMS report seed (end)` 之间的种子数据，不必重建表。导入前备份，并确认模板表为空或已使用同一套默认 ID。已有模板不覆盖；账套首次打开报表时会复制模板。新增的明细科目只随新账套初始化；已有账套如缺少对应明细，需根据实际科目配置调整报表公式，不自动改动账套或凭证。
+
 ## 1. 测试数据库的快速启动
 
 基于 Docker Compose，快速启动 MySQL、Oracle、PostgreSQL、SQL Server、OceanBase、TiDB、MogDB 等数据库。
