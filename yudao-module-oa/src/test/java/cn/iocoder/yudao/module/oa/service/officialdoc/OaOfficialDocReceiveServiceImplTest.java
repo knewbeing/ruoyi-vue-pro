@@ -366,6 +366,20 @@ public class OaOfficialDocReceiveServiceImplTest extends BaseDbAndRedisUnitTest 
     }
 
     @Test
+    public void testClaimOfficialDocReceive_userNotExists() {
+        // mock 数据
+        OaOfficialDocReceiveDO receive = randomOfficialDocReceiveDO().setHandleStatus(0).setHandlerUserId(null);
+        receive.setCreator("");
+        officialDocReceiveMapper.insert(receive);
+        // mock 方法：跨租户访问时，登录用户不在被访问租户中
+        when(adminUserApi.getUser(1L)).thenReturn(null);
+
+        // 调用，并断言异常
+        assertServiceException(() -> officialDocReceiveService.claimOfficialDocReceive(receive.getId(), 1L),
+                OFFICIAL_DOC_ACCESS_DENIED);
+    }
+
+    @Test
     public void testUpdateOfficialDocReceive_formalFileUrl() {
         // mock 数据
         OaOfficialDocReceiveDO receive = randomOfficialDocReceiveDO().setSendId(null);
@@ -590,6 +604,19 @@ public class OaOfficialDocReceiveServiceImplTest extends BaseDbAndRedisUnitTest 
     public void testGetOfficialDocReceivePage_noDept() {
         // mock 方法
         when(adminUserApi.getUser(1L)).thenReturn(new AdminUserRespDTO());
+
+        // 调用
+        PageResult<OaOfficialDocReceiveDO> result = officialDocReceiveService.getOfficialDocReceivePage(new OaOfficialDocReceivePageReqVO(), 1L);
+        // 断言
+        assertEquals(0L, result.getTotal());
+    }
+
+    @Test
+    public void testGetOfficialDocReceivePage_userNotExists() {
+        // mock 数据
+        officialDocReceiveMapper.insert(randomOfficialDocReceiveDO());
+        // mock 方法：跨租户访问时，登录用户不在被访问租户中
+        when(adminUserApi.getUser(1L)).thenReturn(null);
 
         // 调用
         PageResult<OaOfficialDocReceiveDO> result = officialDocReceiveService.getOfficialDocReceivePage(new OaOfficialDocReceivePageReqVO(), 1L);

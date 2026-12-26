@@ -1,0 +1,5 @@
+yudao:
+  web:
+    admin-ui:
+      unavailable-menu-reasons:
+        "[/ai]": ""

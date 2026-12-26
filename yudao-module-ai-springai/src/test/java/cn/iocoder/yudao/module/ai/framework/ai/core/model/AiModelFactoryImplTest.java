@@ -436,7 +436,7 @@ public class AiModelFactoryImplTest {
         assertEquals("identity", requests.get(0).acceptEncoding());
     }
 
-    // OpenAI 官方 SDK 的请求路径为 baseUrl + /chat/completions：已配置的 url 不含 /v1 时补上，含 /v1 时不重复补
+    // OpenAI 官方 SDK 的请求路径为 baseUrl + /chat/completions：未指定版本时补 /v1
 
     @Test
     public void testOpenAiCall_baseUrl() {
@@ -451,6 +451,33 @@ public class AiModelFactoryImplTest {
             assertEquals("ok", response.getResult().getOutput().getText(), url);
             assertEquals(ImmutableList.of("/v1/chat/completions"), paths(), url);
         }
+    }
+
+    @Test
+    public void testOpenAiCall_versionedBaseUrl() {
+        for (String url : new String[]{baseUrl + "/plan/v3", baseUrl + "/plan/v3/"}) {
+            requests.clear();
+            ChatModel model = modelFactory.getOrCreateChatModel(AiPlatformEnum.OPENAI, "test-key", url);
+
+            ChatResponse response = model.call(new Prompt(new UserMessage("你好")));
+            String streamText = model.stream(new Prompt(new UserMessage("你好")))
+                    .map(chunk -> chunk.getResult() == null || chunk.getResult().getOutput().getText() == null
+                            ? "" : chunk.getResult().getOutput().getText())
+                    .collectList().block().stream().reduce("", String::concat);
+
+            assertEquals("ok", response.getResult().getOutput().getText(), url);
+            assertEquals("ok", streamText, url);
+            assertEquals(ImmutableList.of("/plan/v3/chat/completions", "/plan/v3/chat/completions"), paths(), url);
+        }
+    }
+
+    @Test
+    public void testOpenAiCall_unversionedProxyBaseUrl() {
+        ChatModel model = modelFactory.getOrCreateChatModel(AiPlatformEnum.OPENAI, "test-key", baseUrl + "/proxy");
+
+        model.call(new Prompt(new UserMessage("你好")));
+
+        assertEquals(ImmutableList.of("/proxy/v1/chat/completions"), paths());
     }
 
     @Test
@@ -1362,6 +1389,16 @@ public class AiModelFactoryImplTest {
         assertEquals("/proxy/v1/embeddings", requests.get(1).path());
         assertEquals("changed", requests.get(1).provider());
         assertEquals("新配置", requests.get(1).json().get("input").get(0).asText());
+    }
+
+    @Test
+    public void testEmbeddingModel_versionedBaseUrl() {
+        EmbeddingModel embedding = modelFactory.getOrCreateEmbeddingModel(AiPlatformEnum.OPENAI, "test-key",
+                baseUrl + "/plan/v3/", null, "test-model");
+
+        embedding.embed("测试");
+
+        assertEquals(ImmutableList.of("/plan/v3/embeddings"), paths());
     }
 
     @Test

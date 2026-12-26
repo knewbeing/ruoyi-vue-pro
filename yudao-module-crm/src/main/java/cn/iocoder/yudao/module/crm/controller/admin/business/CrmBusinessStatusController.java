@@ -38,6 +38,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.skipPermissionCheck;
 
 @Tag(name = "管理后台 - CRM 商机状态")
 @RestController
@@ -116,9 +117,11 @@ public class CrmBusinessStatusController {
     @Operation(summary = "查询商机状态组精简列表")
     public CommonResult<List<CrmBusinessStatusRespVO>> getBusinessStatusTypeSimpleList() {
         List<CrmBusinessStatusTypeDO> list = businessStatusService.getBusinessStatusTypeList();
-        // 过滤掉部门不匹配的
-        Long deptId = adminUserApi.getUser(getLoginUserId()).getDeptId();
-        list.removeIf(statusType -> CollUtil.isNotEmpty(statusType.getDeptIds()) && !statusType.getDeptIds().contains(deptId));
+        // 过滤掉部门不匹配的。特殊：跨租户访问时，登录用户不在被访问租户中，与数据权限插件保持一致，无需过滤
+        if (!skipPermissionCheck()) {
+            Long deptId = adminUserApi.getUser(getLoginUserId()).getDeptId();
+            list.removeIf(statusType -> CollUtil.isNotEmpty(statusType.getDeptIds()) && !statusType.getDeptIds().contains(deptId));
+        }
         return success(BeanUtils.toBean(list, CrmBusinessStatusRespVO.class));
     }
 

@@ -11,6 +11,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 @ConfigurationProperties(prefix = "yudao.web")
 @Validated
 @Data
@@ -61,6 +64,11 @@ public class WebProperties {
          * 访问地址
          */
         private String url;
+
+        /**
+         * 当前部署因外部依赖等原因暂不可用的菜单，键为完整路由路径。
+         */
+        private Map<String, String> unavailableMenuReasons = new LinkedHashMap<>();
 
     }
 

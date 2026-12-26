@@ -1,0 +1,40 @@
+spring:
+  config:
+    import:
+      - optional:file:./application-my.yaml
+      - optional:file:./yudao-server/application-my.yaml
+  datasource:
+    dynamic:
+      datasource:
+        questdb:
+          lazy: true
+          type: com.zaxxer.hikari.HikariDataSource
+          url: jdbc:postgresql://127.0.0.1:8813/qdb?sslmode=disable
+          driver-class-name: org.postgresql.Driver
+          username: ${IOT_QUESTDB_USER}
+          password: ${IOT_QUESTDB_PASSWORD}
+          hikari:
+            maximum-pool-size: 4
+            connection-test-query: SELECT 1
+
+yudao:
+  web:
+    admin-ui:
+      unavailable-menu-reasons:
+        "[/iot]": ""
+  iot:
+    storage:
+      type: questdb
+    message-bus:
+      type: local
+    gateway:
+      token:
+        secret: ${IOT_GATEWAY_TOKEN_SECRET}
+        expiration: 12h
+      protocols:
+        - id: local-http
+          enabled: true
+          protocol: http
+          port: 18092
+          http:
+            host: 127.0.0.1

@@ -127,7 +127,7 @@ spring:
 # Quartz 配置项，对应 QuartzProperties 配置类
 spring:
   quartz:
-    auto-startup: true # 本地开发环境，尽量不要开启 Job
+    auto-startup: false # 本地启用业务模块时暂停已有 Quartz 任务
     scheduler-name: schedulerName # Scheduler 名字。默认为 schedulerName
     job-store-type: jdbc # Job 存储器类型。默认为 memory 表示内存，可选 jdbc 使用数据库。
     wait-for-jobs-to-complete-on-shutdown: true # 应用关闭时，是否等待定时任务执行完成。默认为 false ，建议设置为 true
@@ -152,6 +152,9 @@ spring:
             class: org.quartz.simpl.SimpleThreadPool # 线程池类型
     jdbc: # 使用 JDBC 的 JobStore 的时候，JDBC 的配置
       initialize-schema: NEVER # 是否自动使用 SQL 初始化 Quartz 表结构。这里设置成 never ，我们手动创建表结构。
+
+flowable:
+  database-schema-update: false # 使用 sql/mysql/yudao-module-bpm.sql 中的 Flowable 8.0 表结构
 
 --- #################### 消息队列相关 ####################
 
@@ -268,6 +271,14 @@ wx:
 
 # 芋道配置项，设置当前项目所有自定义的配置
 yudao:
+  web:
+    admin-ui:
+      unavailable-menu-reasons:
+        "[/ai]": 当前 AI 数据库表结构与代码版本不匹配，模块尚未启用
+        "[/iot]": 本地尚未配置物联网时序数据库和设备网关，模块尚未启用
+        "[/report/go-view]": 本地未启动独立的 GoView 前端服务（默认端口 3000）
+        "[/infra/monitors/admin-server]": 本地后端未启用 Spring Boot Admin，也未配置独立监控地址
+        "[/infra/monitors/skywalking]": 本地未配置 SkyWalking 地址，不能查看本应用的调用链
   captcha:
     enable: false # 本地环境，暂时关闭图片验证码，方便登录等接口的测试；
   security:

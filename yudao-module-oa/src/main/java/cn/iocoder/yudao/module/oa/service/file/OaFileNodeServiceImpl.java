@@ -27,6 +27,7 @@ import cn.iocoder.yudao.module.oa.enums.file.OaFileScopeEnum;
 import cn.iocoder.yudao.module.oa.enums.file.OaFileSubjectTypeEnum;
 import cn.iocoder.yudao.module.oa.framework.config.OaProperties;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
 import com.google.common.annotations.VisibleForTesting;
 import org.springframework.context.annotation.Lazy;
@@ -82,7 +83,7 @@ public class OaFileNodeServiceImpl implements OaFileNodeService {
         // 1.1 数据库汇总本人文件容量，回收站文件仍占用容量
         Long usedSize = fileNodeMapper.selectSumSizeByCreatorAndType(userId.toString(), OaFileNodeTypeEnum.FILE.getType());
         // 1.2 数量统计只查询本人正常节点及共享给本人的候选节点
-        Long deptId = adminUserApi.getUser(userId).getDeptId();
+        Long deptId = getUserDeptId(userId);
         List<OaFileNodeDO> candidates = fileNodeMapper.selectListByCreatorAndStatus(userId.toString(), OaFileNodeStatusEnum.NORMAL.getStatus());
         candidates.addAll(getSharedFileNodeList(new OaFileNodePageReqVO().setScope(OaFileScopeEnum.SHARED.getScope()), userId, deptId));
         // 1.3 按需补齐祖先，并查询这些节点的授权
@@ -134,7 +135,7 @@ public class OaFileNodeServiceImpl implements OaFileNodeService {
         // 2. 计算本人、用户共享和部门共享权限
         Map<Long, OaFileNodeDO> nodes = getFileNodeMap(Collections.singletonList(node));
         List<OaFilePermissionDO> permissions = filePermissionService.getFilePermissionListByNodeIds(nodes.keySet());
-        int currentLevel = getLevel(node, nodes, permissions, userId, adminUserApi.getUser(userId).getDeptId());
+        int currentLevel = getLevel(node, nodes, permissions, userId, getUserDeptId(userId));
         if (currentLevel < level) {
             throw exception(FILE_NODE_ACCESS_DENIED);
         }
@@ -148,7 +149,7 @@ public class OaFileNodeServiceImpl implements OaFileNodeService {
         if (reqVO.getParentId() != null && ObjUtil.notEqual(reqVO.getParentId(), OaFileNodeDO.PARENT_ID_ROOT)) {
             parent = validateFileNodePermission(reqVO.getParentId(), userId, OaFilePermissionLevelEnum.READ.getLevel());
         }
-        Long deptId = adminUserApi.getUser(userId).getDeptId();
+        Long deptId = getUserDeptId(userId);
         // 1.2 本人根目录和已校验的本人目录，正常子节点均可见，直接使用数据库分页
         boolean ownRootQuery = OaFileScopeEnum.MY.getScope().equals(reqVO.getScope())
                 && ObjUtil.equal(reqVO.getParentId(), OaFileNodeDO.PARENT_ID_ROOT);
@@ -300,7 +301,7 @@ public class OaFileNodeServiceImpl implements OaFileNodeService {
                     .setCategory(OaFileCategoryEnum.getByExtension(extension).getCategory());
         }
         node.setName(getAvailableFileNodeName(node, reqVO.getParentId(), userId, null));
-        node.setDeptId(adminUserApi.getUser(userId).getDeptId());
+        node.setDeptId(getUserDeptId(userId));
         fileNodeMapper.insert(node);
         return node.getId();
     }
@@ -398,7 +399,7 @@ public class OaFileNodeServiceImpl implements OaFileNodeService {
         String name = getAvailableFileNodeName(root, reqVO.getParentId(), userId, null);
 
         // 4. 保存新的节点树，底层文件由 Infra 复用；不继承原创建人、共享或收藏
-        Long deptId = adminUserApi.getUser(userId).getDeptId();
+        Long deptId = getUserDeptId(userId);
         Map<Long, Long> copiedIds = new HashMap<>();
         Map<Long, List<OaFileNodeDO>> childrenMap = convertMultiMap(sources, OaFileNodeDO::getParentId);
         List<OaFileNodeDO> sourceNodes = Collections.singletonList(root);
@@ -479,7 +480,7 @@ public class OaFileNodeServiceImpl implements OaFileNodeService {
         // 1.2 校验当前用户具有查看权限
         Map<Long, OaFileNodeDO> nodes = getFileNodeMap(Collections.singletonList(node));
         List<OaFilePermissionDO> permissions = filePermissionService.getFilePermissionListByNodeIds(nodes.keySet());
-        int level = getLevel(node, nodes, permissions, userId, adminUserApi.getUser(userId).getDeptId());
+        int level = getLevel(node, nodes, permissions, userId, getUserDeptId(userId));
         if (level < OaFilePermissionLevelEnum.READ.getLevel()) {
             throw exception(FILE_NODE_ACCESS_DENIED);
         }
@@ -501,6 +502,19 @@ public class OaFileNodeServiceImpl implements OaFileNodeService {
     }
 
     // ==================== 校验与权限计算 ====================
+
+    /**
+     * 获得用户所在部门编号
+     *
+     * 特殊：跨租户访问时，登录用户不在被访问租户中，按无部门处理
+     *
+     * @param userId 用户编号
+     * @return 部门编号，用户不存在或未分配部门时为 null
+     */
+    private Long getUserDeptId(Long userId) {
+        AdminUserRespDTO user = adminUserApi.getUser(userId);
+        return user != null ? user.getDeptId() : null;
+    }
 
     /**
      * 获得共享给当前用户的候选节点

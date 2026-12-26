@@ -19,6 +19,7 @@ import cn.iocoder.yudao.module.oa.enums.BpmModelConstants;
 import cn.iocoder.yudao.module.oa.enums.officialdoc.OaOfficialDocHandleStatusEnum;
 import cn.iocoder.yudao.module.oa.enums.officialdoc.OaOfficialDocReceiveTypeEnum;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
 import com.google.common.annotations.VisibleForTesting;
 import org.springframework.stereotype.Service;
@@ -135,7 +136,7 @@ public class OaOfficialDocReceiveServiceImpl implements OaOfficialDocReceiveServ
         // 1.1 校验收文存在
         OaOfficialDocReceiveDO receive = validateOfficialDocReceiveExists(id);
         // 1.2 校验接收部门
-        if (ObjUtil.notEqual(receive.getReceiveDeptId(), adminUserApi.getUser(userId).getDeptId())) {
+        if (ObjUtil.notEqual(receive.getReceiveDeptId(), getUserDeptId(userId))) {
             throw exception(OFFICIAL_DOC_ACCESS_DENIED);
         }
         // 1.3 仅未签收的自动投递单据允许认领
@@ -225,7 +226,7 @@ public class OaOfficialDocReceiveServiceImpl implements OaOfficialDocReceiveServ
 
     @Override
     public PageResult<OaOfficialDocReceiveDO> getOfficialDocReceivePage(OaOfficialDocReceivePageReqVO reqVO, Long userId) {
-        Long deptId = adminUserApi.getUser(userId).getDeptId();
+        Long deptId = getUserDeptId(userId);
         if (deptId == null) {
             return PageResult.empty();
         }
@@ -287,6 +288,19 @@ public class OaOfficialDocReceiveServiceImpl implements OaOfficialDocReceiveServ
         if (ObjUtil.notEqual(receive.getStatus(), BpmProcessInstanceStatusEnum.NOT_START.getStatus())) {
             throw exception(OFFICIAL_DOC_STATUS_INVALID);
         }
+    }
+
+    /**
+     * 获得用户所在部门编号
+     *
+     * 特殊：跨租户访问时，登录用户不在被访问租户中，按无部门处理
+     *
+     * @param userId 用户编号
+     * @return 部门编号，用户不存在或未分配部门时为 null
+     */
+    private Long getUserDeptId(Long userId) {
+        AdminUserRespDTO user = adminUserApi.getUser(userId);
+        return user != null ? user.getDeptId() : null;
     }
 
 }

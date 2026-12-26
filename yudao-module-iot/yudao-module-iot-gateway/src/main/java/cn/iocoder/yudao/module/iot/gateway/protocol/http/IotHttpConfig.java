@@ -10,4 +10,9 @@ import lombok.Data;
 @Data
 public class IotHttpConfig {
 
+    /**
+     * 监听地址，未配置时使用 Vert.x 默认地址。
+     */
+    private String host;
+
 }

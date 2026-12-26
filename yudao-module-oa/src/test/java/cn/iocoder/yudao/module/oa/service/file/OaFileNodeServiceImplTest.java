@@ -591,6 +591,40 @@ public class OaFileNodeServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
+    public void testGetFileStorage_userNotExists() {
+        // mock 数据
+        OaFileNodeDO node = randomFileNodeDO(1L, 0L, 0).setType(1).setSize(100L);
+        node.setCreator("1");
+        fileNodeMapper.insert(node);
+        // mock 方法：跨租户访问时，登录用户不在被访问租户中
+        when(adminUserApi.getUser(1L)).thenReturn(null);
+
+        // 调用
+        OaFileStorageRespVO result = fileNodeService.getFileStorage(1L);
+        // 断言：按无部门处理，仍统计本人文件
+        assertEquals(100L, result.getUsedSize());
+        assertEquals(1L, result.getFileCount());
+        verify(filePermissionService).getValidFilePermissionList(1L, null);
+    }
+
+    @Test
+    public void testGetFileNodePage_userNotExists() {
+        // mock 数据
+        OaFileNodeDO node = randomFileNodeDO(1L, 0L, 0).setType(1);
+        node.setCreator("1");
+        fileNodeMapper.insert(node);
+        // mock 方法：跨租户访问时，登录用户不在被访问租户中
+        when(adminUserApi.getUser(1L)).thenReturn(null);
+
+        // 调用
+        PageResult<OaFileNodeRespVO> result = fileNodeService.getFileNodePage(
+                new OaFileNodePageReqVO().setScope("my").setParentId(0L), 1L);
+        // 断言
+        assertEquals(1L, result.getTotal());
+        assertEquals(1L, CollUtil.getFirst(result.getList()).getId());
+    }
+
+    @Test
     public void testGetFileNodePage_createTime() {
         // mock 数据
         LocalDateTime time = LocalDateTime.of(2026, 9, 10, 12, 0);

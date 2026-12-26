@@ -935,14 +935,14 @@ public class AiModelFactoryImpl implements AiModelFactory {
      * 获得 OpenAI 官方 SDK 的 baseUrl
      *
      * 原 OpenAiApi 的请求路径为 url + /v1/chat/completions，而 OpenAI 官方 SDK 为 baseUrl + /chat/completions，
-     * 所以补上 /v1，保持 API 秘钥已配置的 url 可用；已以 /v1 结尾的 url 不重复补
+     * 所以未指定版本时补上 /v1；已以 /v1、/v3 等版本路径结尾时不重复补
      *
      * @param url API 秘钥配置的 url，为空时使用 OpenAI 官方地址
      * @return baseUrl
      */
     private static String buildOpenAiBaseUrl(String url) {
         String baseUrl = StrUtil.removeSuffix(StrUtil.blankToDefault(url, OPENAI_DEFAULT_BASE_URL), "/");
-        return StrUtil.endWith(baseUrl, "/v1") ? baseUrl : baseUrl + "/v1";
+        return baseUrl.matches(".*/v[0-9]+") ? baseUrl : baseUrl + "/v1";
     }
 
     /**

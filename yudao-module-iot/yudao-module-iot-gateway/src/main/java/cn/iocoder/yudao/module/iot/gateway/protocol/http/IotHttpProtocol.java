@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.iot.gateway.protocol.http;
 
+import cn.hutool.core.lang.Assert;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.module.iot.core.enums.IotProtocolTypeEnum;
 import cn.iocoder.yudao.module.iot.core.messagebus.core.IotMessageBus;
@@ -83,6 +84,11 @@ public class IotHttpProtocol implements IotProtocol {
             return;
         }
 
+        String host = properties.getHttp() != null ? properties.getHttp().getHost() : null;
+        if (host != null) {
+            Assert.notBlank(host, "HTTP 协议监听地址不能为空");
+        }
+
         // 1.1 创建 Vertx 实例
         this.vertx = Vertx.vertx();
 
@@ -102,6 +108,9 @@ public class IotHttpProtocol implements IotProtocol {
 
         // 1.4 启动 HTTP 服务器
         HttpServerOptions options = new HttpServerOptions().setPort(properties.getPort());
+        if (host != null) {
+            options.setHost(host);
+        }
         IotGatewayProperties.SslConfig sslConfig = properties.getSsl();
         if (sslConfig != null && Boolean.TRUE.equals(sslConfig.getSsl())) {
             PemKeyCertOptions pemKeyCertOptions = new PemKeyCertOptions()
@@ -113,7 +122,7 @@ public class IotHttpProtocol implements IotProtocol {
             httpServer = vertx.createHttpServer(options)
                     .requestHandler(router)
                     .listen()
-                    .result();
+                    .toCompletionStage().toCompletableFuture().join();
             running = true;
             log.info("[start][IoT HTTP 协议({}) 启动成功，端口({})，serverId({})]",
                     getId(), properties.getPort(), serverId);
@@ -155,7 +164,7 @@ public class IotHttpProtocol implements IotProtocol {
         // 2.1 关闭 HTTP 服务器
         if (httpServer != null) {
             try {
-                httpServer.close().result();
+                httpServer.close().toCompletionStage().toCompletableFuture().join();
                 log.info("[stop0][IoT HTTP 协议({}) 服务器已停止]", getId());
             } catch (Exception e) {
                 log.error("[stop0][IoT HTTP 协议({}) 服务器停止失败]", getId(), e);
@@ -165,7 +174,7 @@ public class IotHttpProtocol implements IotProtocol {
         // 2.2 关闭 Vertx 实例
         if (vertx != null) {
             try {
-                vertx.close().result();
+                vertx.close().toCompletionStage().toCompletableFuture().join();
                 log.info("[stop0][IoT HTTP 协议({}) Vertx 已关闭]", getId());
             } catch (Exception e) {
                 log.error("[stop0][IoT HTTP 协议({}) Vertx 关闭失败]", getId(), e);

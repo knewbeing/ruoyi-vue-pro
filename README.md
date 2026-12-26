@@ -75,6 +75,61 @@
 * 数据库脚本：[`sql`](sql/) 目录提供 MySQL、Oracle、PostgreSQL、SQL Server、达梦、人大金仓、openGauss、瀚高、OceanBase 的项目初始化脚本（含 Quartz），优先使用对应目录；MariaDB、TiDB 直接使用 MySQL 脚本；GaussDB、MogDB、Vastbase G100 基于 openGauss 脚本导入，PolarDB PostgreSQL 版直接使用 PostgreSQL 脚本；神通需按 [文档](https://doc.iocoder.cn/xinchuang-db/#_9-神通数据库) 调整 openGauss 项目脚本（含 Quartz）后导入
 * 其它数据库、后续表结构变更，可参考 [`sql/tools`](sql/tools/README.md) 的转换工具及 [《表结构变更（版本升级）》](https://doc.iocoder.cn/sql-update/#_3-数据库转换)，转换后仍需按实际数据库调整、测试
 
+### 本地启用报表和会员
+
+默认构建仍只包含系统管理和基础设施。使用 JDK 25 可按需开启 `local-report`、`local-member`，或同时开启：
+
+```bash
+mvn -Plocal-report,local-member -pl yudao-server -am -DskipTests package
+```
+
+* 报表：在本地 MySQL 库运行 [`yudao-module-report.sql`](sql/mysql/yudao-module-report.sql) 以补齐 AJ 报表、UReport2、GoView 以及积木报表与仪表盘的表；积木报表的初始化数据另见 [JimuReport 对应版本的脚本](https://github.com/jeecgboot/JimuReport/blob/v2.5.6.1/db/jimureport.mysql5.7.create.sql)，现有库不执行其中的 `DROP TABLE` 或演示数据语句。管理端开发服务会让嵌入的本地后端页面与当前站点使用相同的回环域名（`localhost` 或 `127.0.0.1`）。
+* `local` 环境的积木报表页面只加载本服务的网络资源，防止第三方统计收到带登录令牌的报表地址。依赖外部资源的功能（例如模板市场）不在本地验证范围内。
+* 会员：用 [`yudao-module-member.sql`](sql/mysql/yudao-module-member.sql) 补齐缺失的 `member_*` 表；它不会修改已有表，旧版 `member_user` 还需可空的 `introduction varchar(500)` 和 `email varchar(50)`。不要在已有站点上整库导入。
+* 管理端从登录权限响应识别当前后端已启用的模块。模块或独立服务暂未部署时，可在对应环境的 `yudao.web.admin-ui.unavailable-menu-reasons` 按完整菜单路径设置原因；明确配置的原因优先于自动检测结果。AI、GoView、Spring Boot Admin 或 SkyWalking 准备完成后，移除 [本地配置](yudao-server/src/main/resources/application-local.yaml) 中对应的提示。下述 `iot` 环境覆盖 IoT 提示，不影响普通本地构建。
+* 模块表结构：[`sql/mysql`](sql/mysql) 下的 `yudao-module-<模块>.sql` 按后端模块各导出一份表结构（不含业务数据），由当前代码对应的本地库导出。脚本使用 `CREATE TABLE IF NOT EXISTS`，只补缺失的表，不会修改或覆盖已有的同名表，因此不能用于升级已有表的字段；导入前应备份。菜单、字典等初始化数据仍在 `ruoyi-vue-pro.sql`，Quartz 表在 `quartz.sql`。
+* 工作流引擎：[`yudao-module-bpm.sql`](sql/mysql/yudao-module-bpm.sql) 包含 Flowable 8.0.0 引擎表及其版本记录（与官方 MySQL 建表脚本一致），供 `flowable.database-schema-update: false` 的环境使用；不适用于升级已有的旧版 Flowable 表。
+
+`local-business` 构建配置包含上述业务模块，但不包含尚未准备好数据库和运行依赖的 AI、IoT。它生成独立的 `yudao-server-business.jar`：
+
+```bash
+mvn -Plocal-business -pl yudao-server -am -DskipTests package
+```
+
+不要与 `local-report`、`local-member` 或 `local-all` 同时激活。打包成功不等于业务可用：启动前仍需验证各模块的数据结构、外部依赖和启动副作用。`local` 环境暂不自动启动 Quartz 任务，也不允许 Flowable 自动修改表结构；Flowable 异步执行器与 Quartz 分开配置。
+
+本地单机 IoT 可以在 `local-business` 基础上同时启用 `local-iot`：
+
+```bash
+mvn -Plocal-business,local-iot -pl yudao-server -am -DskipTests package
+```
+
+使用独立 QuestDB 在本机 `8813` 端口运行，业务与网关共用进程内消息总线，仅适用于单机测试，不提供跨进程通信或消息持久化。QuestDB 应使用独立数据卷和非默认凭据，且不要暴露未认证的 HTTP 或写入接口。凭据及网关签名密钥存放于被 Git 忽略的 `yudao-server/application-my.yaml`，分别配置 `IOT_QUESTDB_USER`、`IOT_QUESTDB_PASSWORD` 和 `IOT_GATEWAY_TOKEN_SECRET`；QuestDB 的 PGWire 用户名和密码必须与其一致，配置文件应仅允许本机用户读取。
+
+```bash
+java -jar yudao-server/target/yudao-server-iot.jar --spring.profiles.active=local,iot
+```
+
+该命令从仓库根目录执行；也可以从 `yudao-server` 目录启动。HTTP 设备入口只监听 `127.0.0.1:18092`，支持认证与消息上报，但不支持下行；其他设备协议默认关闭。若需外部设备接入，应另行配置监听地址、TLS 和网络访问控制。
+
+如需同时启用当前 IoT 网关和 Spring AI，可以使用独立构建配置 `local-iot-ai`，生成 `yudao-server-iot-ai.jar`：
+
+```bash
+mvn -Plocal-iot-ai -pl yudao-server -am -DskipTests package
+java -jar yudao-server/target/yudao-server-iot-ai.jar --spring.profiles.active=local,iot,iot-ai
+```
+
+不要与其他 `local-*` 构建配置同时激活。`iot-ai` 环境仅清除 AI 菜单的不可用提示；启动前仍需确认 AI 表结构、初始化数据和模型供应商配置，打包成功不代表 AI 功能已验收。[AI 表结构脚本](sql/mysql/yudao-module-ai.sql)不包含初始化数据，三种 AI 实现共用；迁移前应备份并验证其约束，不能作为未经审查的生产迁移脚本。
+
+`local-all` 构建配置包含上述模块和其他可共存的业务模块（含进程内 IoT 网关），AI 使用 Spring AI 实现，生成的服务包为 `yudao-server-all.jar`，不会覆盖默认服务包：
+
+```bash
+mvn -Plocal-all -pl yudao-server -am -DskipTests package
+java -jar yudao-server/target/yudao-server-all.jar --spring.profiles.active=local,iot,iot-ai
+```
+
+不要与其他 `local-*` 构建配置同时激活。IoT 网关与上文 `local-iot` 使用相同的单机配置，需要同时启用 `iot` 和 `iot-ai` 环境。打包成功不代表环境已就绪：启动前仍需与当前代码版本匹配的 MySQL 表结构、IoT 时序数据库，以及各模块的安全配置。切勿将单元测试用的 H2 表结构直接作为生产数据库脚本使用。
+
 ##  🐳 项目关系
 
 ![架构演进](/.image/common/yudao-roadmap.png)

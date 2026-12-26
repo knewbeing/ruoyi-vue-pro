@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Schema(description = "管理后台 - 登录用户的权限信息 Response VO，额外包括用户信息和角色列表")
@@ -27,6 +28,12 @@ public class AuthPermissionInfoRespVO {
 
     @Schema(description = "菜单树", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<MenuVO> menus;
+
+    @Schema(description = "当前部署实际注册了管理端接口的模块标识")
+    private Set<String> availableAdminApiModules;
+
+    @Schema(description = "当前部署中暂不可用的菜单路径及说明")
+    private Map<String, String> unavailableMenuReasons;
 
     @Schema(description = "用户信息 VO")
     @Data

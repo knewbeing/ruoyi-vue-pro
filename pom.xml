@@ -37,6 +37,76 @@
 <!--        <module>yudao-module-ai-agentscope</module>-->
     </modules>
 
+    <profiles>
+        <profile>
+            <id>local-report</id>
+            <modules>
+                <module>yudao-module-report</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>local-member</id>
+            <modules>
+                <module>yudao-module-member</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>local-business</id>
+            <modules>
+                <module>yudao-module-member</module>
+                <module>yudao-module-report</module>
+                <module>yudao-module-bpm</module>
+                <module>yudao-module-pay</module>
+                <module>yudao-module-mp</module>
+                <module>yudao-module-mall</module>
+                <module>yudao-module-crm</module>
+                <module>yudao-module-erp</module>
+                <module>yudao-module-mes</module>
+                <module>yudao-module-wms</module>
+                <module>yudao-module-hrm</module>
+                <module>yudao-module-fms</module>
+                <module>yudao-module-pms</module>
+                <module>yudao-module-oa</module>
+                <module>yudao-module-im</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>local-iot</id>
+            <modules>
+                <module>yudao-module-iot</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>local-iot-ai</id>
+            <modules>
+                <module>yudao-module-iot</module>
+                <module>yudao-module-ai-springai</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>local-all</id>
+            <modules>
+                <module>yudao-module-member</module>
+                <module>yudao-module-report</module>
+                <module>yudao-module-bpm</module>
+                <module>yudao-module-pay</module>
+                <module>yudao-module-mp</module>
+                <module>yudao-module-mall</module>
+                <module>yudao-module-crm</module>
+                <module>yudao-module-erp</module>
+                <module>yudao-module-iot</module>
+                <module>yudao-module-mes</module>
+                <module>yudao-module-wms</module>
+                <module>yudao-module-hrm</module>
+                <module>yudao-module-fms</module>
+                <module>yudao-module-pms</module>
+                <module>yudao-module-oa</module>
+                <module>yudao-module-im</module>
+                <module>yudao-module-ai-springai</module>
+            </modules>
+        </profile>
+    </profiles>
+
     <name>${project.artifactId}</name>
     <description>芋道项目基础脚手架</description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>

@@ -28,6 +28,7 @@ spring:
 --- #################### 接口文档配置 ####################
 
 springdoc:
+  enable-kotlin: false # 避免接口文档扫描 Java 报表 DTO 中的 Fastjson JSONObject 时触发 Kotlin 反射异常
   api-docs:
     enabled: true
     path: /v3/api-docs

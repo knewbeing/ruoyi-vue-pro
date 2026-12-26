@@ -11,6 +11,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.datapermission.core.annotation.DataPermission;
 import cn.iocoder.yudao.framework.security.config.SecurityProperties;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.framework.web.config.WebProperties;
 import cn.iocoder.yudao.module.system.controller.admin.auth.vo.AuthLoginReqVO;
 import cn.iocoder.yudao.module.system.controller.admin.auth.vo.AuthLoginRespVO;
 import cn.iocoder.yudao.module.system.controller.admin.auth.vo.AuthPermissionInfoRespVO;
@@ -44,6 +45,9 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -51,6 +55,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -59,6 +64,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
@@ -90,6 +97,11 @@ public class AuthController {
 
     @Resource
     private SecurityProperties securityProperties;
+    @Resource
+    private WebProperties webProperties;
+    @Autowired
+    @Qualifier("requestMappingHandlerMapping")
+    private ObjectProvider<RequestMappingHandlerMapping> handlerMapping;
 
     @PostMapping("/login")
     @PermitAll
@@ -246,7 +258,21 @@ public class AuthController {
                 .permissions(convertSet(menuList, MenuDO::getPermission))
                 // 菜单树
                 .menus(buildMenuTree(menuList))
+                .availableAdminApiModules(getAvailableAdminApiModules())
+                .unavailableMenuReasons(webProperties.getAdminUi().getUnavailableMenuReasons())
                 .build();
+    }
+
+    private Set<String> getAvailableAdminApiModules() {
+        String prefix = webProperties.getAdminApi().getPrefix() + "/";
+        return handlerMapping.getObject().getHandlerMethods().keySet().stream()
+                .flatMap(mapping -> mapping.getPatternValues().stream())
+                .filter(pattern -> pattern.startsWith(prefix))
+                .map(pattern -> pattern.substring(prefix.length()).split("/", 2))
+                // 排除用于提示模块未启用的兜底路由，例如 /admin-api/report/**
+                .filter(parts -> parts.length == 2 && !parts[1].equals("**") && !parts[0].contains("{"))
+                .map(parts -> parts[0])
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     /**
