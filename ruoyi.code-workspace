@@ -1,0 +1,26 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../yudao-ui-admin-vue3"
+		},
+		{
+			"path": "../yudao-ui-admin-vben"
+		},
+		{
+			"path": "../yudao-ui-admin-vue2"
+		},
+		{
+			"path": "../yudao-ui-admin-uniapp"
+		},
+		{
+			"path": "../yudao-ui-mall-uniapp"
+		}
+	],
+	"settings": {
+		"java.compile.nullAnalysis.mode": "disabled",
+		"java.configuration.updateBuildConfiguration": "automatic"
+	}
+}
