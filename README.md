@@ -77,7 +77,7 @@
 
 ### 本地启用报表和会员
 
-默认构建仍只包含系统管理和基础设施。使用 JDK 25 可按需开启 `local-report`、`local-member`，或同时开启：
+当前默认构建包含根 `pom.xml` 启用的业务模块。使用 JDK 25 也可按需开启 `local-report`、`local-member`，或同时开启：
 
 ```bash
 mvn -Plocal-report,local-member -pl yudao-server -am -DskipTests package
@@ -89,8 +89,9 @@ mvn -Plocal-report,local-member -pl yudao-server -am -DskipTests package
 * 管理端从登录权限响应识别当前后端已启用的模块。模块或独立服务暂未部署时，可在对应环境的 `yudao.web.admin-ui.unavailable-menu-reasons` 按完整菜单路径设置原因；明确配置的原因优先于自动检测结果。AI、GoView、Spring Boot Admin 或 SkyWalking 准备完成后，移除 [本地配置](yudao-server/src/main/resources/application-local.yaml) 中对应的提示。下述 `iot` 环境覆盖 IoT 提示，不影响普通本地构建。
 * 模块表结构：[`sql/mysql`](sql/mysql) 下的 `yudao-module-<模块>.sql` 按后端模块各导出一份表结构（不含业务数据），由当前代码对应的本地库导出。脚本使用 `CREATE TABLE IF NOT EXISTS`，只补缺失的表，不会修改或覆盖已有的同名表，因此不能用于升级已有表的字段；导入前应备份。菜单、字典等初始化数据仍在 `ruoyi-vue-pro.sql`，Quartz 表在 `quartz.sql`。
 * 工作流引擎：[`yudao-module-bpm.sql`](sql/mysql/yudao-module-bpm.sql) 包含 Flowable 8.0.0 引擎表及其版本记录（与官方 MySQL 建表脚本一致），供 `flowable.database-schema-update: false` 的环境使用；不适用于升级已有的旧版 Flowable 表。
+* 全新 MySQL 8.4 开发库：依次导入 `quartz.sql`、`ruoyi-vue-pro.sql` 和全部 `yudao-module-*.sql`；[Docker Compose](script/docker-compose/README.md) 在空数据卷首次启动时会按此顺序执行。基础和 Quartz 脚本包含 `DROP TABLE`，不要导入已有数据库。模块脚本不包含业务数据，外部服务和凭据仍需另行配置。
 
-`local-business` 构建配置包含上述业务模块，但不包含尚未准备好数据库和运行依赖的 AI、IoT。它生成独立的 `yudao-server-business.jar`：
+`local-business` 构建配置生成独立的 `yudao-server-business.jar`；它不会移除当前默认依赖中的 AI、IoT，仍需准备相应运行依赖：
 
 ```bash
 mvn -Plocal-business -pl yudao-server -am -DskipTests package

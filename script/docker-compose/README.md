@@ -20,7 +20,7 @@ script/docker-compose
 
 | 服务 | 镜像 | 说明 |
 | --- | --- | --- |
-| `mysql` | `mysql:8.4` | 首次启动导入 `sql/mysql/ruoyi-vue-pro.sql`、`sql/mysql/quartz.sql`，数据卷 `yudao-boot_mysql-data` |
+| `mysql` | `mysql:8.4` | 首次启动按文件名顺序导入 `sql/mysql` 下的 SQL，数据卷 `yudao-boot_mysql-data` |
 | `redis` | `redis:7.4-alpine` | 开启密码与 AOF，数据卷 `yudao-boot_redis-data` |
 | `yudao-server` | `yudao-server:${IMAGE_TAG}` | 由 `yudao-server/Dockerfile` 构建，端口 48080，只在 Compose 网络内访问 |
 | `web` | `nginx:1.28-alpine` | 对宿主机开放 `${WEB_PORT}`（默认 8080） |
@@ -132,14 +132,16 @@ docker compose down
 ## 数据库初始化说明
 
 - SQL 只在 `mysql-data` 数据卷为空（首次启动）时执行一次；之后修改 SQL 文件、`.env` 中的 `MYSQL_*` 账号密码，都不会作用于已有数据库。
-- 首次导入中途失败（例如容器被强制停止），数据卷会处于半初始化状态，需要确认数据可丢弃后执行 `docker compose down`、`docker volume rm yudao-boot_mysql-data` 再重新启动。
+- 导入顺序为 `quartz.sql`、`ruoyi-vue-pro.sql`、按文件名排序的所有 `yudao-module-*.sql`。前两者包含 `DROP TABLE`，**仅可用于全新数据库**；模块脚本只创建缺失的表，不升级已有表，且除工作流版本记录外不提供业务数据。新增到此目录的 SQL 也会在首次启动时执行。
+- MySQL 初始化不包含 Redis、IoT 时序数据库、模型供应商及其他外部服务的配置；完整启用各模块还需要单独配置并验证这些依赖。
+- 首次导入中途失败（例如容器被强制停止），数据卷会处于半初始化状态；容器重启后仍可能通过连接健康检查，不能据此判断导入成功。检查 MySQL 日志确认所有 SQL 均已执行，确认数据可丢弃后执行 `docker compose down`、`docker volume rm yudao-boot_mysql-data` 再重新启动。
 - 已有数据卷升级到新版本时，SQL 不会自动执行。请先备份，再手动执行对应的升级 SQL，例如：
 
 ```shell
 docker compose exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < /path/to/upgrade.sql
 ```
 
-- 使用外部 MySQL 时：自行导入 `sql/mysql/ruoyi-vue-pro.sql`、`sql/mysql/quartz.sql`，删除 `docker-compose.yml` 中的 `mysql` 服务及 `yudao-server` 对它的 `depends_on`，并把 `SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_*`、`SLAVE_*` 改为外部地址；容器内的 `127.0.0.1` 指向容器自身，不是宿主机。
+- 使用外部 MySQL 时：仅在确认是全新空库后按上述顺序导入所有脚本，删除 `docker-compose.yml` 中的 `mysql` 服务及 `yudao-server` 对它的 `depends_on`，并把 `SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_*`、`SLAVE_*` 改为外部地址；容器内的 `127.0.0.1` 指向容器自身，不是宿主机。
 
 ## 其他分支同步替换点
 

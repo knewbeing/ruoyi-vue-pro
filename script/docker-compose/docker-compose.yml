@@ -19,16 +19,23 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请在 .env 中设置 MYSQL_PASSWORD}
     volumes:
       - mysql-data:/var/lib/mysql
-      # 仅在 mysql-data 卷为空（首次启动）时，按文件名顺序执行；SQL 文件不存在时直接报错，避免被创建成空目录
+      # 仅在 mysql-data 卷为空（首次启动）时，按文件名顺序导入所有 SQL
       - type: bind
-        source: ../../sql/mysql/ruoyi-vue-pro.sql
-        target: /docker-entrypoint-initdb.d/01-ruoyi-vue-pro.sql
+        source: ../../sql/mysql
+        target: /docker-entrypoint-initdb.d
+        read_only: true
+        bind:
+          create_host_path: false
+      # 保持基础脚本缺失时启动即报错，而不是静默跳过
+      - type: bind
+        source: ../../sql/mysql/quartz.sql
+        target: /docker-entrypoint-initdb.d/quartz.sql
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ../../sql/mysql/quartz.sql
-        target: /docker-entrypoint-initdb.d/02-quartz.sql
+        source: ../../sql/mysql/ruoyi-vue-pro.sql
+        target: /docker-entrypoint-initdb.d/ruoyi-vue-pro.sql
         read_only: true
         bind:
           create_host_path: false
