@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "后端：YudaoServerApplication (local + iot)",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
+      "projectName": "cn.iocoder.boot-yudao-server",
+      "cwd": "${workspaceFolder}",
+      "args": "--spring.profiles.active=local,iot",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "后端：YudaoServerApplication (local + iot + iot-ai)",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
+      "projectName": "cn.iocoder.boot-yudao-server",
+      "cwd": "${workspaceFolder}",
+      "args": "--spring.profiles.active=local,iot,iot-ai",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "后端：YudaoServerApplication (dev)",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
+      "projectName": "cn.iocoder.boot-yudao-server",
+      "cwd": "${workspaceFolder}",
+      "args": "--spring.profiles.active=dev",
+      "console": "integratedTerminal"
+    }
+  ]
+}

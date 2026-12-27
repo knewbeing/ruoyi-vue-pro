@@ -66,44 +66,16 @@
 	},
 	"launch": {
 		"version": "0.2.0",
-		"configurations": [
-			{
-				"name": "后端：YudaoServerApplication (local + iot)",
-				"type": "java",
-				"request": "launch",
-				"mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
-				"projectName": "cn.iocoder.boot-yudao-server",
-				"cwd": "${workspaceFolder:ruoyi-vue-pro}",
-				"args": "--spring.profiles.active=local,iot",
-				"console": "integratedTerminal"
-			},
-			{
-				"name": "后端：YudaoServerApplication (local + iot + iot-ai)",
-				"type": "java",
-				"request": "launch",
-				"mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
-				"projectName": "cn.iocoder.boot-yudao-server",
-				"cwd": "${workspaceFolder:ruoyi-vue-pro}",
-				"args": "--spring.profiles.active=local,iot,iot-ai",
-				"console": "integratedTerminal"
-			},
-			{
-				"name": "后端：YudaoServerApplication (dev)",
-				"type": "java",
-				"request": "launch",
-				"mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
-				"projectName": "cn.iocoder.boot-yudao-server",
-				"cwd": "${workspaceFolder:ruoyi-vue-pro}",
-				"args": "--spring.profiles.active=dev",
-				"console": "integratedTerminal"
-			}
-		],
+		"configurations": [],
 		"compounds": [
 			{
-				// 工作区级别（本文件内）的配置直接写名字；项目 .vscode/launch.json 里的配置需要写 folder
+				// 各项目的调试配置在各自 .vscode/launch.json 中，这里按 folder（工作区文件夹名）引用
 				"name": "全栈：后端 + Vue3 管理端 + 商城 H5（Edge）",
 				"configurations": [
-					"后端：YudaoServerApplication (local + iot)",
+					{
+						"name": "后端：YudaoServerApplication (local + iot)",
+						"folder": "ruoyi-vue-pro"
+					},
 					{
 						"name": "Vue3 管理端：Edge 调试",
 						"folder": "yudao-ui-admin-vue3"
