@@ -33,15 +33,22 @@
 				"label": "maven: package (跳过测试)",
 				"type": "shell",
 				"command": "mvn -T 1C clean package -DskipTests",
-				"options": { "cwd": "${workspaceFolder:ruoyi-vue-pro}" },
-				"group": { "kind": "build", "isDefault": true },
+				"options": {
+					"cwd": "${workspaceFolder:ruoyi-vue-pro}"
+				},
+				"group": {
+					"kind": "build",
+					"isDefault": true
+				},
 				"problemMatcher": []
 			},
 			{
 				"label": "maven: install (跳过测试)",
 				"type": "shell",
 				"command": "mvn -T 1C clean install -DskipTests",
-				"options": { "cwd": "${workspaceFolder:ruoyi-vue-pro}" },
+				"options": {
+					"cwd": "${workspaceFolder:ruoyi-vue-pro}"
+				},
 				"group": "build",
 				"problemMatcher": []
 			},
@@ -49,7 +56,9 @@
 				"label": "maven: test",
 				"type": "shell",
 				"command": "mvn test",
-				"options": { "cwd": "${workspaceFolder:ruoyi-vue-pro}" },
+				"options": {
+					"cwd": "${workspaceFolder:ruoyi-vue-pro}"
+				},
 				"group": "test",
 				"problemMatcher": []
 			}
@@ -87,6 +96,24 @@
 				"cwd": "${workspaceFolder:ruoyi-vue-pro}",
 				"args": "--spring.profiles.active=dev",
 				"console": "integratedTerminal"
+			}
+		],
+		"compounds": [
+			{
+				// 工作区级别（本文件内）的配置直接写名字；项目 .vscode/launch.json 里的配置需要写 folder
+				"name": "全栈：后端 + Vue3 管理端 + 商城 H5（Edge）",
+				"configurations": [
+					"后端：YudaoServerApplication (local + iot)",
+					{
+						"name": "Vue3 管理端：Edge 调试",
+						"folder": "yudao-ui-admin-vue3"
+					},
+					{
+						"name": "商城 H5：Edge 调试",
+						"folder": "yudao-ui-mall-uniapp"
+					}
+				],
+				"stopAll": true
 			}
 		]
 	}
