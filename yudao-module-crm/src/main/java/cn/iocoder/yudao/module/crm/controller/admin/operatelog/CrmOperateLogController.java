@@ -60,7 +60,8 @@ public class CrmOperateLogController {
     public CommonResult<PageResult<CrmOperateLogRespVO>> getOperateLogPage(@Valid CrmOperateLogPageReqVO pageReqVO) {
         OperateLogPageReqDTO reqDTO = new OperateLogPageReqDTO();
         reqDTO.setPageSize(PAGE_SIZE_NONE); // 默认不分页，需要分页需注释
-        reqDTO.setType(BIZ_TYPE_MAP.get(pageReqVO.getBizType())).setBizId(pageReqVO.getBizId());
+        reqDTO.setType(BIZ_TYPE_MAP.get(pageReqVO.getBizType()));
+        reqDTO.setBizId(pageReqVO.getBizId());
         PageResult<OperateLogRespDTO> pageResult = operateLogApi.getOperateLogPage(reqDTO);
         return success(BeanUtils.toBean(pageResult, CrmOperateLogRespVO.class));
     }

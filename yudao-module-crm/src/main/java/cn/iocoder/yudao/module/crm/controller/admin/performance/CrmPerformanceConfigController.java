@@ -99,8 +99,9 @@ public class CrmPerformanceConfigController {
             return success(PageResult.empty(pageResult.getTotal()));
         }
         // 2. 拼接数据
-        return success(BeanUtils.toBean(pageResult, CrmPerformanceConfigRespVO.class)
-                .setList(buildPerformanceConfigDetailList(pageResult.getList())));
+        PageResult<CrmPerformanceConfigRespVO> result = BeanUtils.toBean(pageResult, CrmPerformanceConfigRespVO.class);
+        result.setList(buildPerformanceConfigDetailList(pageResult.getList()));
+        return success(result);
     }
 
     // ========== VO 拼装 ==========

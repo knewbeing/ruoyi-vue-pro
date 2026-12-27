@@ -333,8 +333,10 @@ public class CrmContractServiceImpl implements CrmContractService {
         }
 
         // 2. 创建合同审批流程实例
-        String processInstanceId = bpmProcessInstanceApi.createProcessInstance(userId, new BpmProcessInstanceCreateReqDTO()
-                .setProcessDefinitionKey(BPM_PROCESS_DEFINITION_KEY).setBusinessKey(String.valueOf(id)));
+        BpmProcessInstanceCreateReqDTO createReqDTO = new BpmProcessInstanceCreateReqDTO();
+        createReqDTO.setProcessDefinitionKey(BPM_PROCESS_DEFINITION_KEY);
+        createReqDTO.setBusinessKey(String.valueOf(id));
+        String processInstanceId = bpmProcessInstanceApi.createProcessInstance(userId, createReqDTO);
 
         // 3. 更新合同工作流编号
         contractMapper.updateById(new CrmContractDO().setId(id).setProcessInstanceId(processInstanceId)

@@ -20,8 +20,11 @@
 		}
 	],
 	"settings": {
+		"java.autobuild.enabled": false,
 		"java.compile.nullAnalysis.mode": "disabled",
-		"java.configuration.updateBuildConfiguration": "automatic"
+		"java.configuration.updateBuildConfiguration": "automatic",
+		"xml.workspaceIndex.enabled": true,
+		"maven.view": "flat"
 	},
 	"tasks": {
 		"version": "2.0.0",
@@ -60,9 +63,19 @@
 				"type": "java",
 				"request": "launch",
 				"mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
-				"projectName": "yudao-server",
+				"projectName": "cn.iocoder.boot-yudao-server",
 				"cwd": "${workspaceFolder:ruoyi-vue-pro}",
 				"args": "--spring.profiles.active=local",
+				"console": "integratedTerminal"
+			},
+			{
+				"name": "后端：YudaoServerApplication (local + iot + iot-ai)",
+				"type": "java",
+				"request": "launch",
+				"mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
+				"projectName": "cn.iocoder.boot-yudao-server",
+				"cwd": "${workspaceFolder:ruoyi-vue-pro}",
+				"args": "--spring.profiles.active=local,iot,iot-ai",
 				"console": "integratedTerminal"
 			},
 			{
@@ -70,7 +83,7 @@
 				"type": "java",
 				"request": "launch",
 				"mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
-				"projectName": "yudao-server",
+				"projectName": "cn.iocoder.boot-yudao-server",
 				"cwd": "${workspaceFolder:ruoyi-vue-pro}",
 				"args": "--spring.profiles.active=dev",
 				"console": "integratedTerminal"
