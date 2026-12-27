@@ -59,13 +59,13 @@
 		"version": "0.2.0",
 		"configurations": [
 			{
-				"name": "后端：YudaoServerApplication (local)",
+				"name": "后端：YudaoServerApplication (local + iot)",
 				"type": "java",
 				"request": "launch",
 				"mainClass": "cn.iocoder.yudao.server.YudaoServerApplication",
 				"projectName": "cn.iocoder.boot-yudao-server",
 				"cwd": "${workspaceFolder:ruoyi-vue-pro}",
-				"args": "--spring.profiles.active=local",
+				"args": "--spring.profiles.active=local,iot",
 				"console": "integratedTerminal"
 			},
 			{
